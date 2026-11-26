@@ -142,46 +142,45 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 py-3 sm:px-6 space-y-4">
 
     <!-- GLOBAL DATE & PREVIOUS DAY B8 CONTROL DECK -->
-    <section class="bg-brand-surface border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3">
-      
-      <!-- Row 1: Day of Week & Live Status -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-brand-border/60">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-            <span class="text-brand-accent">📅</span> Target Session Day:
-          </span>
-          <select id="select-dow" class="bg-brand-card border border-brand-border rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-white focus:outline-none focus:border-brand-accent transition">
-            <option value="0">Monday</option>
-            <option value="1">Tuesday</option>
-            <option value="2">Wednesday</option>
-            <option value="3">Thursday</option>
-            <option value="4">Friday</option>
-            <option value="5">Saturday</option>
-            <option value="6">Sunday</option>
-          </select>
-          <span id="label-today-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-brand-accent/20 text-brand-accent border border-brand-accent/30">TODAY</span>
+    <section class="bg-brand-surface border border-brand-border rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Left: Auto-Detected Day + Compact Prev B8 Window + Submit Lock -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-300 flex items-center gap-1">
+              <span class="text-brand-accent">📅</span> Day:
+            </span>
+            <select id="select-dow" class="bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-white focus:outline-none focus:border-brand-accent transition">
+              <option value="0">Monday</option>
+              <option value="1">Tuesday</option>
+              <option value="2">Wednesday</option>
+              <option value="3">Thursday</option>
+              <option value="4">Friday</option>
+              <option value="5">Saturday</option>
+              <option value="6">Sunday</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-brand-card/80 border border-brand-border rounded-xl px-2.5 py-1">
+            <label for="input-prev-b8" class="text-[11px] font-mono font-semibold text-amber-300 flex items-center gap-1 whitespace-nowrap">
+              <span>🔑</span> Prev B8:
+            </label>
+            <input type="text" id="input-prev-b8" inputmode="numeric" maxlength="1" value="3" placeholder="0-9" class="w-9 bg-brand-surface border border-brand-border rounded-lg py-1 text-center font-mono text-sm font-extrabold text-brand-accent focus:outline-none focus:border-brand-accent transition">
+            <button type="button" id="btn-submit-session" class="px-2.5 py-1 rounded-lg bg-brand-accent hover:bg-brand-accentHover text-brand-bg font-mono font-bold text-[11px] transition touch-bounce shadow-sm whitespace-nowrap">
+              ✓ Submit
+            </button>
+          </div>
+
+          <span id="session-lock-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-brand-accent/20 text-brand-accent border border-brand-accent/30">AUTO</span>
         </div>
 
-        <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
-          <span class="text-slate-400">Strategy:</span>
-          <span class="text-brand-cyan font-bold">4-Digit Rolling (Baji 1–4)</span>
-          <span class="text-slate-400">|</span>
-          <span class="text-emerald-400 font-bold">95.33% Pass Rate</span>
-        </div>
-      </div>
-
-      <!-- Row 2: Previous Day Closing Single Digit (B8) Selector -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-            <span class="text-amber-400">🔑</span> Select Yesterday's Round 8 Single (B8):
-          </label>
-          <span class="text-[11px] font-mono text-slate-400">Active Node: <span id="active-b8-label" class="font-bold text-brand-accent">4</span></span>
-        </div>
-        
-        <!-- 0 to 9 Circular Selector Buttons -->
-        <div class="grid grid-cols-10 gap-1 sm:gap-2" id="b8-buttons-container">
-          <!-- Populated in JS: 0 through 9 -->
+        <!-- Right: Strategy Info & Active Node -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
+          <span class="text-[11px]">Active B8: <span id="active-b8-label" class="font-bold text-brand-accent">3</span></span>
+          <span class="text-slate-600">|</span>
+          <span class="text-brand-cyan font-bold">1–3 MAIN + 4 GUARD</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-emerald-400 font-bold">95.33% Pass</span>
         </div>
       </div>
     </section>
@@ -895,14 +894,25 @@
             return { patti: p, weight: score };
           });
 
-          finalResults[d] = scored.sort((a, b) => b.weight - a.weight)
+          const uniqueSorted = scored.sort((a, b) => b.weight - a.weight)
             .filter((v, i, a) => a.findIndex(t => t.patti === v.patti) === i)
-            .slice(0, 4)
-            .map(item => item.patti);
+            .slice(0, 4);
 
-          while (finalResults[d].length < 4) {
-            finalResults[d].push("---");
+          while (uniqueSorted.length < 4) {
+            uniqueSorted.push({ patti: "---", weight: 0 });
           }
+
+          const topWeight = uniqueSorted[0] ? uniqueSorted[0].weight : 0;
+          const avgWeight = uniqueSorted.reduce((s, item) => s + item.weight, 0);
+          const isPrevOrMirror = validHistory.includes(String(d)) || mirrorHits.includes(String(d));
+          const digitScore = topWeight * 10 + Math.round(avgWeight / 4) + (isPrevOrMirror ? 5 : 0);
+
+          finalResults[d] = {
+            pattis: uniqueSorted.map(item => item.patti),
+            scoredPattis: uniqueSorted,
+            topWeight: topWeight,
+            digitScore: digitScore
+          };
         });
         return finalResults;
       },
@@ -919,6 +929,7 @@
     const AppState = {
       currentDow: 1, // Tuesday default
       prevB8: 3,     // Mon closing B8
+      sessionLocked: false,
       scalingMode: '2x',
       baseBet: 10,
       soundEnabled: true,
@@ -1297,65 +1308,136 @@
       });
     }
 
-    // DOW SELECTOR
-    function initDOWSelector() {
-      const sel = document.getElementById('select-dow');
-      const now = new Date();
-      const jsDay = now.getDay();
+    // DOW SELECTOR & LOCKED SESSION PERSISTENCE
+    function getAutoDetectedDow() {
+      const jsDay = new Date().getDay();
       const dowMap = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6 };
-      AppState.currentDow = dowMap[jsDay] !== undefined ? dowMap[jsDay] : 1;
-      sel.value = AppState.currentDow;
-
-      sel.addEventListener('change', (e) => {
-        AppState.currentDow = parseInt(e.target.value, 10);
-        renderRollingCards();
-        syncTodayBajiState();
-        showToast('Session Day updated');
-      });
+      return dowMap[jsDay] !== undefined ? dowMap[jsDay] : 1;
     }
 
-    // PREV B8 0-9 BUTTONS
-    function initB8Buttons() {
-      const container = document.getElementById('b8-buttons-container');
-      container.innerHTML = '';
-      for (let i = 0; i <= 9; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `btn-b8 py-2 rounded-xl font-mono font-bold text-xs border transition touch-bounce flex items-center justify-center ${
-          i === AppState.prevB8
-            ? 'bg-brand-accent text-brand-bg border-brand-accent shadow-md shadow-brand-accent/25'
-            : 'bg-brand-card hover:bg-slate-800 text-slate-300 border-brand-border'
-        }`;
-        btn.innerText = i;
-        btn.setAttribute('data-digit', i);
-        btn.addEventListener('click', () => {
-          AppState.prevB8 = i;
-          updateB8ButtonsUI(i);
-          renderRollingCards();
-          syncTodayBajiState();
-        });
-        container.appendChild(btn);
+    function updateSessionLockUI() {
+      const badge = document.getElementById('session-lock-badge');
+      const b8Input = document.getElementById('input-prev-b8');
+      const label = document.getElementById('active-b8-label');
+      const sel = document.getElementById('select-dow');
+
+      if (sel) sel.value = AppState.currentDow;
+      if (b8Input) b8Input.value = AppState.prevB8;
+      if (label) label.innerText = AppState.prevB8;
+
+      if (badge) {
+        if (AppState.sessionLocked) {
+          badge.innerText = '🔒 LOCKED';
+          badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40';
+        } else {
+          badge.innerText = 'AUTO';
+          badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-brand-accent/20 text-brand-accent border border-brand-accent/30';
+        }
       }
     }
 
-    function updateB8ButtonsUI(activeDigit) {
-      document.querySelectorAll('.btn-b8').forEach(btn => {
-        const d = parseInt(btn.getAttribute('data-digit'), 10);
-        if (d === activeDigit) {
-          btn.className = 'btn-b8 py-2 rounded-xl font-mono font-bold text-xs border transition touch-bounce flex items-center justify-center bg-brand-accent text-brand-bg border-brand-accent shadow-md shadow-brand-accent/25';
-        } else {
-          btn.className = 'btn-b8 py-2 rounded-xl font-mono font-bold text-xs border transition touch-bounce flex items-center justify-center bg-brand-card hover:bg-slate-800 text-slate-300 border-brand-border';
+    function initDOWSelector() {
+      const sel = document.getElementById('select-dow');
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      // Check if user previously submitted & locked a session for today
+      let restoredLock = false;
+      try {
+        const lockedRaw = localStorage.getItem('kolkata_ff_locked_session');
+        if (lockedRaw) {
+          const locked = JSON.parse(lockedRaw);
+          if (locked && locked.locked && locked.date === todayStr) {
+            AppState.currentDow = parseInt(locked.dow, 10);
+            AppState.prevB8 = parseInt(locked.prevB8, 10);
+            AppState.sessionLocked = true;
+            restoredLock = true;
+          }
         }
-      });
-      const label = document.getElementById('active-b8-label');
-      if (label) label.innerText = activeDigit;
+      } catch(e) {}
+
+      if (!restoredLock) {
+        AppState.currentDow = getAutoDetectedDow();
+        AppState.sessionLocked = false;
+      }
+
+      updateSessionLockUI();
+
+      if (sel) {
+        sel.addEventListener('change', (e) => {
+          AppState.currentDow = parseInt(e.target.value, 10);
+          renderRollingCards();
+          syncTodayBajiState();
+          showToast('Day selected — click Submit to lock');
+        });
+      }
     }
 
-    // RENDER 4 ROLLING CARDS
+    // COMPACT PREV B8 INPUT & SUBMIT LOCK
+    function initB8Buttons() {
+      const b8Input = document.getElementById('input-prev-b8');
+      const submitBtn = document.getElementById('btn-submit-session');
+      const sel = document.getElementById('select-dow');
+
+      const lockAndSaveSession = () => {
+        const rawVal = b8Input ? b8Input.value.trim() : '';
+        if (!/^[0-9]$/.test(rawVal)) {
+          showToast('⚠️ Prev B8 ঘরে ০ থেকে ৯-এর মধ্যে ১টি সংখ্যা লিখুন');
+          if (b8Input) b8Input.focus();
+          return;
+        }
+        const b8Num = parseInt(rawVal, 10);
+        const dowNum = sel ? parseInt(sel.value, 10) : getAutoDetectedDow();
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        AppState.prevB8 = b8Num;
+        AppState.currentDow = dowNum;
+        AppState.sessionLocked = true;
+
+        try {
+          localStorage.setItem('kolkata_ff_locked_session', JSON.stringify({
+            locked: true,
+            dow: dowNum,
+            prevB8: b8Num,
+            date: todayStr
+          }));
+        } catch(e) {}
+
+        updateSessionLockUI();
+        renderRollingCards();
+        syncTodayBajiState();
+        showToast(`🔒 Locked! Day & Prev B8 (${b8Num}) saved until Reset`);
+      };
+
+      if (b8Input) {
+        b8Input.addEventListener('input', (e) => {
+          const clean = e.target.value.replace(/[^0-9]/g, '').slice(0, 1);
+          e.target.value = clean;
+        });
+        b8Input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            lockAndSaveSession();
+          }
+        });
+      }
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', lockAndSaveSession);
+      }
+
+      updateSessionLockUI();
+    }
+
+    function updateB8ButtonsUI(activeDigit) {
+      AppState.prevB8 = activeDigit;
+      updateSessionLockUI();
+    }
+
+    // RENDER 4 ROLLING CARDS (RANKED 1-2-3 MAIN + 4 GUARD BY SCORE)
     function renderRollingCards() {
       const container = document.getElementById('rolling-cards-container');
       const matrix = DOW_MATRIX[AppState.currentDow] || DOW_MATRIX[1];
-      const digits = matrix[AppState.prevB8] || [1, 2, 4, 9];
+      const rawDigits = matrix[AppState.prevB8] || [1, 2, 4, 9];
 
       let recentHistory = [];
       if (AppState.customDays && AppState.customDays.length > 0) {
@@ -1363,8 +1445,17 @@
       }
       if (recentHistory.length === 0) recentHistory = [AppState.prevB8, (AppState.prevB8 + 5) % 10];
 
-      const bestPattis = PattiEngine.analyzeBestPatti(digits, recentHistory);
-      const allSelectedPattis = Object.values(bestPattis).flat();
+      const analyzedMap = PattiEngine.analyzeBestPatti(rawDigits, recentHistory);
+
+      // Sort 4 digits strictly by Engine Score (Descending: #1, #2, #3 MAIN, #4 GUARD)
+      const rankedDigits = [...rawDigits].sort((a, b) => {
+        const scoreA = analyzedMap[a] ? analyzedMap[a].digitScore : 0;
+        const scoreB = analyzedMap[b] ? analyzedMap[b].digitScore : 0;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return a - b;
+      });
+
+      const allSelectedPattis = rankedDigits.map(d => analyzedMap[d].pattis).flat();
       const cyclePatti = PattiEngine.generateCP(allSelectedPattis);
 
       const cpEl = document.getElementById('cp-badge');
@@ -1378,25 +1469,49 @@
       }
 
       container.innerHTML = '';
-      digits.forEach((digit, idx) => {
-        const pattis = bestPattis[digit] || ['123', '456', '789', '000'];
+      rankedDigits.forEach((digit, idx) => {
+        const info = analyzedMap[digit] || { scoredPattis: [], topWeight: 0, digitScore: 0 };
+        const scoredPattis = info.scoredPattis;
+        const isGuard = idx === 3;
+
+        const roleBadge = isGuard
+          ? `<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-950/70 text-amber-300 border border-amber-500/40 uppercase">🛡️ #4 GUARD</span>`
+          : `<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
+              idx === 0
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50'
+                : 'bg-sky-500/15 text-sky-300 border border-sky-500/40'
+            } uppercase">⭐ #${idx + 1} MAIN</span>`;
+
+        const cardBorder = isGuard
+          ? 'bg-brand-surface/80 border border-amber-500/25 rounded-2xl p-4 transition flex flex-col justify-between space-y-3 shadow-md opacity-90'
+          : idx === 0
+            ? 'bg-brand-surface border-2 border-emerald-500/50 rounded-2xl p-4 transition flex flex-col justify-between space-y-3 shadow-xl shadow-emerald-500/10'
+            : 'bg-brand-surface border border-brand-border rounded-2xl p-4 transition flex flex-col justify-between space-y-3 shadow-lg hover:border-brand-accent/40';
+
         const card = document.createElement('div');
-        card.className = 'bg-brand-surface border border-brand-border rounded-2xl p-4 transition flex flex-col justify-between space-y-3 shadow-lg hover:border-brand-accent/40';
+        card.className = cardBorder;
         card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-brand-card text-slate-300 border border-brand-border uppercase">Node ${idx + 1}</span>
-            <span class="text-[10px] font-mono font-bold text-brand-cyan">Cut: ${(digit + 5) % 10}</span>
+          <div class="flex items-center justify-between gap-1">
+            ${roleBadge}
+            <span class="text-[10px] font-mono font-bold text-slate-300 bg-brand-card px-1.5 py-0.5 rounded border border-brand-border">Score: <span class="text-brand-accent">${info.topWeight}</span></span>
           </div>
-          <div class="text-center py-1">
-            <div class="text-4xl sm:text-5xl font-extrabold text-white font-mono tracking-tight digit-glow">${digit}</div>
+          <div class="text-center py-1 relative">
+            <div class="text-4xl sm:text-5xl font-extrabold ${isGuard ? 'text-slate-200' : 'text-white digit-glow'} font-mono tracking-tight">${digit}</div>
+            <div class="text-[10px] font-mono font-bold text-brand-cyan mt-0.5">Cut: ${(digit + 5) % 10}</div>
           </div>
           <div class="border-t border-brand-border pt-2.5 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Top 4 Pattis:</span>
-              <span class="text-[9px] font-mono font-bold text-emerald-400 bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-500/30">V33.0</span>
+              <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Patti 1–4 (By Score):</span>
+              <span class="text-[9px] font-mono font-bold ${isGuard ? 'text-amber-300 bg-amber-950/60 border-amber-500/30' : 'text-emerald-400 bg-emerald-950/60 border-emerald-500/30'} px-1.5 py-0.5 rounded border">${isGuard ? 'GUARD' : 'MAIN'}</span>
             </div>
             <div class="grid grid-cols-2 gap-1.5 font-mono text-xs">
-              ${pattis.map(p => `<span class="bg-brand-card py-1 px-1.5 rounded-lg text-center text-slate-200 border border-brand-border/60 hover:border-brand-accent transition">${p}</span>`).join('')}
+              ${scoredPattis.map((pObj, pIdx) => `
+                <div class="bg-brand-card py-1 px-1.5 rounded-lg text-center text-slate-200 border border-brand-border/60 hover:border-brand-accent transition flex items-center justify-between">
+                  <span class="text-[9px] text-slate-500 font-bold">${pIdx + 1}.</span>
+                  <span class="font-bold text-white">${pObj.patti}</span>
+                  <span class="text-[8px] text-emerald-400/80">${pObj.weight}</span>
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
@@ -1564,15 +1679,20 @@
       const topResetBtn = document.getElementById('btn-top-reset');
       if (topResetBtn) {
         topResetBtn.addEventListener('click', () => {
+          AppState.sessionLocked = false;
+          AppState.currentDow = getAutoDetectedDow();
+          try { localStorage.removeItem('kolkata_ff_locked_session'); } catch(e) {}
           AppState.todayResults = [
             { baji: 1, patti: '', single: '' },
             { baji: 2, patti: '', single: '' },
             { baji: 3, patti: '', single: '' },
             { baji: 4, patti: '', single: '' }
           ];
+          updateSessionLockUI();
+          renderRollingCards();
           resetWinState();
           syncTodayBajiState();
-          showToast('Session reset');
+          showToast('⟲ Session unlocked & reset to Today');
         });
       }
 
@@ -2219,21 +2339,22 @@
       },
 
       applyIncomingData(data) {
-        if (data.today_dow !== undefined && data.today_dow !== null) {
-          const dow = parseInt(data.today_dow, 10);
-          if (!isNaN(dow) && dow >= 0 && dow <= 6) {
-            AppState.currentDow = dow;
-            const sel = document.getElementById('select-dow');
-            if (sel) sel.value = dow;
+        // Respect user's locked session until Reset is pressed
+        if (!AppState.sessionLocked) {
+          if (data.today_dow !== undefined && data.today_dow !== null) {
+            const dow = parseInt(data.today_dow, 10);
+            if (!isNaN(dow) && dow >= 0 && dow <= 6) {
+              AppState.currentDow = dow;
+            }
           }
-        }
 
-        if (data.prev_b8 !== undefined && data.prev_b8 !== null) {
-          const b8 = parseInt(data.prev_b8, 10);
-          if (!isNaN(b8) && b8 >= 0 && b8 <= 9) {
-            AppState.prevB8 = b8;
-            updateB8ButtonsUI(b8);
+          if (data.prev_b8 !== undefined && data.prev_b8 !== null) {
+            const b8 = parseInt(data.prev_b8, 10);
+            if (!isNaN(b8) && b8 >= 0 && b8 <= 9) {
+              AppState.prevB8 = b8;
+            }
           }
+          updateSessionLockUI();
         }
 
         renderRollingCards();
